@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Digital Menu, Billing & Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1e2128;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f5f7;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --veg: #22c55e;
+      --nonveg: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #060709;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= CUSTOMER VIEW ================= */
+    .customer-wrap { display: flex; justify-content: center; min-height: 100vh; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      min-height: 100vh;
+      padding-bottom: 112px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .hero {
+      padding: 22px 18px 20px;
+      background: radial-gradient(circle at top right, var(--accent-soft), transparent 65%), var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; line-height: 1.2; margin-bottom: 4px; }
+    .tagline { font-size: 13.5px; color: var(--muted); margin-bottom: 4px; }
+    .address { font-size: 12px; color: #6b7280; margin-bottom: 14px; }
+
+    .notice-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      margin-bottom: 14px;
+    }
+
+    .cta-row { display: flex; gap: 8px; }
+    .cta-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 12px;
+    }
+    .cta-primary { flex: 1.5; background: var(--accent); color: #0b0c0f; }
+    .cta-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .controls-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 13, 16, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 11px 0;
+      font-family: inherit;
+    }
+
+    .veg-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .veg-toggle.active { border-color: var(--veg); background: rgba(34, 197, 94, 0.12); color: #86efac; }
+
+    .fssai-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fssai-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+    .fssai-dot.veg { border: 1.5px solid var(--veg); }
+    .fssai-dot.veg::after { background: var(--veg); }
+    .fssai-dot.nonveg { border: 1.5px solid var(--nonveg); }
+    .fssai-dot.nonveg::after { background: var(--nonveg); }
+
+    .category-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .category-tabs::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--accent); color: #0b0c0f; border-color: var(--accent); }
+
+    .menu-container { padding: 16px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; }
+    .section-heading:first-child { margin-top: 4px; }
+    .section-heading h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; }
+    .section-count { font-size: 12px; color: var(--muted); background: var(--surface); padding: 2px 9px; border-radius: 999px; }
+
+    .dish-card {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .dish-card.sold-out { opacity: 0.52; }
+
+    .dish-info { flex: 1; min-width: 0; }
+    .dish-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .badge-bestseller { font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
+    .badge-soldout { font-size: 10.5px; font-weight: 700; color: #fca5a5; background: rgba(239, 68, 68, 0.16); padding: 2px 7px; border-radius: 6px; }
+    .dish-name { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+    .dish-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .dish-price { font-size: 15px; font-weight: 700; }
+
+    .dish-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; }
+    .dish-img { width: 78px; height: 78px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); }
+
+    .add-btn {
+      min-width: 78px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .add-btn:disabled { border-color: var(--border); background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 78px;
+      background: var(--accent);
+      color: #0b0c0f;
+      border-radius: 10px;
+      overflow: hidden;
+      font-weight: 700;
+    }
+    .qty-control button { background: transparent; border: none; color: #0b0c0f; font-size: 16px; font-weight: 700; padding: 6px 10px; cursor: pointer; }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; }
+
+    .footer { text-align: center; padding: 24px 16px 16px; color: #6b7280; font-size: 12px; }
+    .powered-by { margin-top: 6px; color: var(--muted); }
+    .admin-trigger {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #6b7280;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Floating Cart & Modals */
+    .tray-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 448px;
+      background: var(--accent);
+      color: #0b0c0f;
+      padding: 12px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 30;
+    }
+    .tray-info { display: flex; flex-direction: column; font-size: 12px; }
+    .tray-info strong { font-size: 16px; }
+    .tray-btn { background: #0b0c0f; color: #fff; border: none; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.center { align-items: center; padding: 14px; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-sheet.dialog { max-width: 420px; border-radius: 20px; border: 1px solid var(--border); }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; }
+    .modal-header h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; }
+    .modal-sub { font-size: 12px; color: var(--muted); }
+    .close-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
+
+    .tray-items { max-height: 210px; overflow-y: auto; margin-bottom: 14px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px 0; }
+    .tray-item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; gap: 10px; }
+    .tray-item-name { font-size: 14px; font-weight: 600; }
+    .tray-item-sub { font-size: 12px; color: var(--muted); }
+    .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; }
+    .total-row strong { font-size: 19px; color: var(--accent); }
+
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0b0c0f; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-whatsapp { background: #25d366; color: #072611; }
+    .btn-success { background: #16a34a; color: #ffffff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* ================= ADMIN DASHBOARD ================= */
+    .admin-wrap { max-width: 1040px; margin: 0 auto; padding: 20px 16px 64px; }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-header h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #86efac;
+      margin-top: 3px;
+    }
+    .sync-pill.local { color: #fbbf24; }
+    .admin-header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .admin-tab {
+      white-space: nowrap;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .admin-tab.active { background: var(--accent); color: #0b0c0f; border-color: var(--accent); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-box span { font-size: 11.5px; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 22px; color: var(--text); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 18px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .panel h3 { font-size: 16px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 12px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="number"],
+    .field input[type="url"],
+    .field input[type="date"],
+    .field input[type="password"],
+    .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+
+    .check-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; padding: 6px 0; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; cursor: pointer; }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* Orders & Dish Cards in Admin */
+    .order-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .order-card.billed { border-color: rgba(34, 197, 94, 0.35); opacity: 0.78; }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .order-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .order-badge.done { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .order-items-txt { font-size: 13px; color: #d1d5db; margin-bottom: 10px; line-height: 1.6; }
+    .order-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    .admin-dish-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .admin-dish-main { flex: 1; min-width: 190px; }
+    .admin-dish-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+    .admin-dish-cat { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .admin-dish-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .quick-price-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .quick-price-input { width: 66px; background: transparent; border: none; color: var(--text); font-weight: 700; font-size: 13.5px; padding: 6px 4px; outline: none; font-family: inherit; }
+
+    /* Customer Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Receipt Preview Box */
+    .receipt-box {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .receipt-center { text-align: center; }
+    .receipt-hr { border: none; border-top: 1px dashed #9ca3af; margin: 8px 0; }
+    .receipt-row { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
+
+    /* QR Grid */
+    .qr-grid { display: grid; grid-template-columns: 1fr 350px; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .qr-grid { grid-template-columns: 1fr; } }
+    #standee-canvas { width: 100%; max-width: 320px; height: auto; border-radius: 14px; border: 1px solid var(--border); display: block; margin: 0 auto; }
+    .url-preview { background: var(--bg); border: 1px dashed var(--border); padding: 10px; border-radius: 10px; font-size: 12px; color: var(--muted); word-break: break-all; margin-bottom: 12px; }
+
+    .info-note {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #e5e7eb;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 95;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. CUSTOMER MENU VIEW ================= -->
+  <div id="customer-view" class="customer-wrap">
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <span class="status-pill" id="c-badge">OPEN NOW</span>
+          <button class="icon-pill" id="c-wifi-btn" type="button">Wi-Fi</button>
+        </div>
+
+        <h1 id="c-name">Loading...</h1>
+        <p class="tagline" id="c-tagline"></p>
+        <p class="address" id="c-address"></p>
+
+        <div id="c-table-lock-banner" class="notice-banner hidden">
+          Table QR Lock ON chhe — Order karva mate cafe na table par lagavelo QR Code scan karo.
+        </div>
+
+        <div class="cta-row">
+          <a id="c-google-btn" href="#" target="_blank" rel="noopener" class="cta-btn cta-primary">★ Rate on Google</a>
+          <a id="c-insta-btn" href="#" target="_blank" rel="noopener" class="cta-btn cta-secondary">Instagram</a>
+          <a id="c-call-btn" href="#" class="cta-btn cta-secondary">Call</a>
+        </div>
+      </header>
+
+      <section class="controls-sticky">
+        <div class="search-row">
+          <div class="search-box">
+            <input type="text" id="c-search" placeholder="Search dishes, coffee, pizza..." autocomplete="off" />
+          </div>
+          <button type="button" id="c-veg-toggle" class="veg-toggle" aria-pressed="false">
+            <span class="fssai-dot veg"></span>
+            <span>Veg</span>
+          </button>
+        </div>
+        <nav class="category-tabs" id="c-cat-tabs"></nav>
+      </section>
+
+      <main class="menu-container" id="c-menu-container"></main>
+
+      <div class="empty-state hidden" id="c-empty">
+        <p>Koi dish madi nathi. Biju naam try karo.</p>
+      </div>
+
+      <footer class="footer">
+        <p id="c-tax-note">Prices are exclusive of applicable taxes.</p>
+        <p class="powered-by">Digital Menu • Powered by <strong id="c-agency">Your Agency Name</strong></p>
+        <button type="button" id="open-admin-btn" class="admin-trigger">Owner Admin Panel</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Floating Cart Bar -->
+  <div class="tray-bar hidden" id="tray-bar">
+    <div class="tray-info">
+      <span id="tray-count">0 Items</span>
+      <strong id="tray-total">₹0</strong>
+    </div>
+    <button type="button" id="view-tray-btn" class="tray-btn">Confirm Order →</button>
+  </div>
+
+  <!-- Customer Checkout Modal (With Name, Mobile, GPS & Dine-in Code Check) -->
+  <div class="modal-backdrop hidden" id="tray-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2>Confirm Table Order</h2>
+          <p class="modal-sub" id="tray-table-sub">Dine-in Verification Active</p>
+        </div>
+        <button type="button" id="close-tray-modal" class="close-btn">✕</button>
+      </div>
+
+      <div class="tray-items" id="tray-items"></div>
+
+      <div class="form-grid" style="margin-bottom:4px;">
+        <div class="field">
+          <label for="cust-name">Tamaru Naam *</label>
+          <input type="text" id="cust-name" placeholder="e.g. Rahul Patel" />
+        </div>
+        <div class="field">
+          <label for="cust-phone">Mobile Number *</label>
+          <input type="tel" id="cust-phone" placeholder="10 digit number" maxlength="10" inputmode="numeric" />
+        </div>
+        <div class="field full hidden" id="cust-code-wrap">
+          <label for="cust-code">Restaurant Dine-In Code (Counter / Table par lakhelo) *</label>
+          <input type="text" id="cust-code" placeholder="Enter cafe code" />
+        </div>
+      </div>
+
+      <p id="geo-status-note" style="font-size:11.5px; color:#fbbf24; margin-bottom:10px;" class="hidden">
+        Location verification ON chhe — Order mukta vakhte GPS allow karjo.
+      </p>
+
+      <div class="total-row">
+        <span>Estimated Total</span>
+        <strong id="modal-total">₹0</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="clear-tray-btn" class="btn btn-secondary" style="flex:1;">Clear</button>
+        <button type="button" id="place-order-btn" class="btn btn-whatsapp" style="flex:2;">Verify & Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Login Modal -->
+  <div class="modal-backdrop center hidden" id="pin-modal">
+    <div class="modal-sheet dialog">
+      <div class="modal-header">
+        <div>
+          <h2>Owner Admin Login</h2>
+          <p class="modal-sub">Default PIN: 1234</p>
+        </div>
+        <button type="button" id="close-pin-modal" class="close-btn">✕</button>
+      </div>
+      <div class="field">
+        <label for="pin-input">Enter PIN</label>
+        <input type="password" id="pin-input" inputmode="numeric" placeholder="••••" />
+      </div>
+      <button type="button" id="pin-submit-btn" class="btn btn-primary" style="width:100%;">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ================= 2. ADMIN DASHBOARD VIEW ================= -->
+  <div id="admin-view" class="admin-wrap hidden">
+    <div class="admin-header">
+      <div>
+        <h1>Cafe Owner Dashboard</h1>
+        <div id="a-sync-pill" class="sync-pill local">● Local Mode (Firebase URL add karo for Live Multi-Phone Sync)</div>
+      </div>
+      <div class="admin-header-btns">
+        <button type="button" id="a-refresh-btn" class="btn btn-secondary">↻ Refresh Live</button>
+        <button type="button" id="a-exit-btn" class="btn btn-primary">View Customer Menu</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab active" data-tab="orders">1. Live Orders & Bill</button>
+      <button type="button" class="admin-tab" data-tab="sheet">2. Daily Customer Sheet</button>
+      <button type="button" class="admin-tab" data-tab="dishes">3. Menu & Prices</button>
+      <button type="button" class="admin-tab" data-tab="settings">4. GPS Lock & Settings</button>
+      <button type="button" class="admin-tab" data-tab="qr">5. QR Standee</button>
+    </div>
+
+    <!-- TAB 1: LIVE ORDERS & BILLING -->
+    <section id="tab-orders">
+      <div class="stats-grid">
+        <div class="stat-box"><span>Active Table Orders</span><strong id="st-pending">0</strong></div>
+        <div class="stat-box"><span>Today's Bills</span><strong id="st-today-bills">0</strong></div>
+        <div class="stat-box"><span>Today's Revenue</span><strong id="st-today-rev">₹0</strong></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Incoming Table Orders</h3>
+          <button type="button" id="open-walkin-btn" class="btn btn-primary btn-sm">+ Create Counter / Walk-In Bill</button>
+        </div>
+        <div id="admin-orders-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY CUSTOMER SHEET (EXCEL DOWNLOAD) -->
+    <section id="tab-sheet" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Saved Customer Records (Bill Download Pachhi Auto-Save)</h3>
+            <p style="font-size:12px; color:var(--muted);">Je customer nu bill download/print thay enu Naam & Number automatic ahi save thay chhe.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="date" id="sheet-date-filter" style="background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:10px; font-family:inherit;" />
+            <button type="button" id="sheet-all-btn" class="btn btn-secondary btn-sm">All Dates</button>
+            <button type="button" id="download-csv-btn" class="btn btn-success btn-sm">⬇ Download Day Sheet (Excel CSV)</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><span>Filtered Customers</span><strong id="sh-count">0</strong></div>
+          <div class="stat-box"><span>Total Sales</span><strong id="sh-total">₹0</strong></div>
+          <div class="stat-box"><span>Unique Mobile Nos.</span><strong id="sh-unique">0</strong></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bill No</th>
+                <th>Date & Time</th>
+                <th>Table</th>
+                <th>Customer Name</th>
+                <th>Mobile Number</th>
+                <th>Payment</th>
+                <th>Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="customer-sheet-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MENU & INSTANT LIVE PRICES -->
+    <section id="tab-dishes" class="hidden">
+      <div class="panel">
+        <h3 id="dish-form-title" style="margin-bottom:14px;">Add New Dish</h3>
+        <input type="hidden" id="f-id" />
+        <div class="form-grid">
+          <div class="field"><label for="f-name">Dish Name *</label><input type="text" id="f-name" placeholder="e.g. Cheese Margherita" /></div>
+          <div class="field"><label for="f-category">Category *</label><input type="text" id="f-category" placeholder="e.g. Pizzas, Coffee" /></div>
+          <div class="field"><label for="f-price">Price (₹) *</label><input type="number" id="f-price" placeholder="220" min="0" /></div>
+          <div class="field"><label for="f-image">Image URL (Optional)</label><input type="url" id="f-image" placeholder="https://..." /></div>
+          <div class="field full"><label for="f-desc">Short Description</label><input type="text" id="f-desc" placeholder="Freshly baked..." /></div>
+          <div class="field full">
+            <div class="check-row">
+              <label class="check-label"><input type="checkbox" id="f-veg" checked /> Pure Veg</label>
+              <label class="check-label"><input type="checkbox" id="f-best" /> Bestseller</label>
+              <label class="check-label"><input type="checkbox" id="f-avail" checked /> In Stock</label>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="button" id="f-save-btn" class="btn btn-primary">Save Dish (Auto-Live)</button>
+          <button type="button" id="f-cancel-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">All Menu Items (Price Badlo Etle Direct Live Save Thase)</h3>
+        <div id="admin-dish-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GPS ANTI-FAKE LOCK & SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Anti-Fake Order Security (Restaurant ni Andar Thi J Order)</h3>
+        <div class="info-note">
+          <strong>Fake Order Rokvani 3-Layer Security:</strong><br>
+          1. <strong>GPS Location Lock:</strong> Niche button dabavi cafe nu GPS location set kari do. Bahar thi (e.g. 70m thi dur) koi order nahi kari sake.<br>
+          2. <strong>Table QR Only Lock:</strong> Khali table QR (`?table=1`) scan karya hoy to j order button chalse.<br>
+          3. <strong>Daily Dine-In Code (Optional):</strong> Counter par lakhelo 3-4 digit code nakhya vagar order submit nahi thay.
+        </div>
+
+        <div class="check-row" style="margin-bottom:12px;">
+          <label class="check-label"><input type="checkbox" id="sec-geo-on" /> Enable GPS Inside-Cafe Lock</label>
+          <label class="check-label"><input type="checkbox" id="sec-table-only" /> Require Table QR to Order</label>
+          <label class="check-label"><input type="checkbox" id="sec-code-on" /> Require Daily Dine-In Code</label>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label for="sec-lat">Cafe Latitude</label><input type="text" id="sec-lat" placeholder="e.g. 21.522200" /></div>
+          <div class="field"><label for="sec-lng">Cafe Longitude</label><input type="text" id="sec-lng" placeholder="e.g. 70.457900" /></div>
+          <div class="field"><label for="sec-radius">Allowed Radius (Meters — Recommended 60 to 100)</label><input type="number" id="sec-radius" value="80" min="20" max="500" /></div>
+          <div class="field"><label for="sec-code">Daily Dine-In Code (Optional)</label><input type="text" id="sec-code" placeholder="e.g. 452" /></div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" id="capture-gps-btn" class="btn btn-secondary">📍 Capture My Cafe GPS Now</button>
+          <button type="button" id="save-security-btn" class="btn btn-primary">Save Security & Go Live</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Cafe Details, GST & Live Cloud Sync</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="s-cloud">Firebase Realtime DB Base URL (Live Multi-Phone Sync Mate)</label>
+            <input type="url" id="s-cloud" placeholder="https://your-cafe-default-rtdb.firebaseio.com" />
+          </div>
+          <div class="field"><label for="s-name">Restaurant / Cafe Name</label><input type="text" id="s-name" /></div>
+          <div class="field"><label for="s-badge">Top Badge Text</label><input type="text" id="s-badge" /></div>
+          <div class="field full"><label for="s-tagline">Tagline</label><input type="text" id="s-tagline" /></div>
+          <div class="field full"><label for="s-address">Address</label><input type="text" id="s-address" /></div>
+          <div class="field"><label for="s-whatsapp">WhatsApp Number (91 sathe)</label><input type="text" id="s-whatsapp" /></div>
+          <div class="field"><label for="s-phone">Call Phone Number</label><input type="text" id="s-phone" /></div>
+          <div class="field"><label for="s-gst">GST % on Bill (0 if No GST)</label><input type="number" id="s-gst" min="0" max="28" step="0.5" /></div>
+          <div class="field"><label for="s-gstin">GSTIN Number (Optional)</label><input type="text" id="s-gstin" placeholder="24XXXXX..." /></div>
+          <div class="field"><label for="s-wifi-name">Wi-Fi Name</label><input type="text" id="s-wifi-name" /></div>
+          <div class="field"><label for="s-wifi-pass">Wi-Fi Password</label><input type="text" id="s-wifi-pass" /></div>
+          <div class="field full"><label for="s-google">Google Review Link</label><input type="url" id="s-google" /></div>
+          <div class="field full"><label for="s-insta">Instagram Link</label><input type="url" id="s-insta" /></div>
+          <div class="field"><label for="s-accent">Theme Color</label><input type="color" id="s-accent" style="height:42px; width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:4px;" /></div>
+          <div class="field"><label for="s-pin">Admin Login PIN</label><input type="text" id="s-pin" /></div>
+          <div class="field full"><label for="s-agency">Footer Agency Branding</label><input type="text" id="s-agency" /></div>
+        </div>
+        <button type="button" id="save-settings-btn" class="btn btn-primary" style="margin-top:8px;">Save Settings (Auto-Live)</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: QR STANDEE STUDIO -->
+    <section id="tab-qr" class="hidden">
+      <div class="qr-grid">
+        <div class="panel">
+          <h3 style="margin-bottom:14px;">Table QR & Standee Generator</h3>
+          <div class="field">
+            <label for="qr-base-url">Hosted Menu URL</label>
+            <input type="url" id="qr-base-url" placeholder="https://username.github.io/cafe-menu/index.html" />
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="qr-table">Table No.</label><input type="text" id="qr-table" value="1" placeholder="e.g. 1, 2, VIP-1" /></div>
+            <div class="field">
+              <label for="qr-theme">Print Theme</label>
+              <select id="qr-theme">
+                <option value="dark">Dark Luxury</option>
+                <option value="light">Clean White</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Table Customer Link</label>
+            <div class="url-preview" id="qr-url-preview"></div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="qr-dl-standee" class="btn btn-primary" style="flex:1;">⬇ Download Standee (PNG)</button>
+            <button type="button" id="qr-dl-plain" class="btn btn-secondary" style="flex:1;">⬇ Plain QR (PNG)</button>
+            <button type="button" id="qr-copy-link" class="btn btn-secondary" style="width:100%;">Copy Table Link</button>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px; font-weight:700;">PRINT PREVIEW (1200 × 1680 px)</p>
+          <canvas id="standee-canvas" width="1200" height="1680"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BILL GENERATE & DOWNLOAD MODAL (Auto-Saves Customer Name & Mobile) -->
+  <div class="modal-backdrop center hidden" id="bill-modal">
+    <div class="modal-sheet dialog" style="max-width:460px;">
+      <div class="modal-header">
+        <div>
+          <h2>Generate & Download Bill</h2>
+          <p class="modal-sub">Bill download thase etle Customer Naam & Number auto-save thai jase</p>
+        </div>
+        <button type="button" id="close-bill-modal" class="close-btn">✕</button>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div class="field"><label for="b-cust-name">Customer Name *</label><input type="text" id="b-cust-name" /></div>
+        <div class="field"><label for="b-cust-phone">Mobile Number *</label><input type="tel" id="b-cust-phone" maxlength="10" /></div>
+        <div class="field"><label for="b-discount">Discount (₹)</label><input type="number" id="b-discount" value="0" min="0" /></div>
+        <div class="field">
+          <label for="b-paymode">Payment Mode</label>
+          <select id="b-paymode">
+            <option value="UPI">UPI / GPay</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="receipt-box" id="receipt-preview"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="dl-bill-png-btn" class="btn btn-primary" style="flex:1.4;">⬇ Download Bill (PNG) & Save</button>
+        <button type="button" id="print-bill-btn" class="btn btn-secondary" style="flex:1;">🖨️ Print / PDF & Save</button>
+        <button type="button" id="wa-bill-btn" class="btn btn-whatsapp" style="width:100%;">Send Bill on Customer WhatsApp & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK WALK-IN / COUNTER BILL MODAL -->
+  <div class="modal-backdrop center hidden" id="walkin-modal">
+    <div class="modal-sheet dialog" style="max-width:460px;">
+      <div class="modal-header">
+        <div>
+          <h2>Create Counter / Walk-In Bill</h2>
+          <p class="modal-sub">Direct counter order mate bill banavo</p>
+        </div>
+        <button type="button" id="close-walkin-modal" class="close-btn">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="w-table">Table / Counter</label><input type="text" id="w-table" value="Walk-In" /></div>
+        <div class="field"><label for="w-name">Customer Name *</label><input type="text" id="w-name" placeholder="Customer Name" /></div>
+        <div class="field full"><label for="w-phone">Mobile Number *</label><input type="tel" id="w-phone" maxlength="10" placeholder="10 digit mobile" /></div>
+      </div>
+      <div id="walkin-items-picker" style="max-height:220px; overflow-y:auto; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:8px 0; margin-bottom:14px;"></div>
+      <button type="button" id="walkin-proceed-btn" class="btn btn-primary" style="width:100%;">Proceed to Bill →</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // ONE-TIME LIVE CLOUD SETUP (Tamari Free Firebase Realtime DB URL ahi muko)
+      // Example: "https://aroma-cafe-default-rtdb.firebaseio.com"
+      // Ek vaar ahi paste kari ne host karo -> Pachhi owner phone ma thi Save kare
+      // etle 1 second ma badha customers na phone ma nava bhaav LIVE thai jase!
+      // =========================================================================
+      const HARDCODED_FIREBASE_URL = "";
+
+      const KEYS = {
+        CONFIG: "cafe_pro_config_v2",
+        ORDERS: "cafe_pro_orders_v2",
+        BILLS: "cafe_pro_bills_v2"
+      };
+
+      const DEFAULT_CONFIG = {
+        adminPin: "1234",
+        cloudUrl: HARDCODED_FIREBASE_URL,
+        agencyName: "Your Agency Name",
+        gstPercent: 5,
+        gstin: "",
+        security: {
+          geoEnabled: false,
+          lat: "",
+          lng: "",
+          radiusMeters: 80,
+          tableOnly: false,
+          codeEnabled: false,
+          dineInCode: "101"
+        },
+        restaurant: {
+          name: "Aroma Cafe",
+          tagline: "Artisan Coffee • Wood-Fired Pizzas • Fast Food",
+          address: "Zanzarda Road, Vishnu Colony, Junagadh",
+          badge: "100% PURE VEG",
+          accentColor: "#f59e0b",
+          wifiName: "Aroma_Guest_5G",
+          wifiPass: "aroma@2026",
+          phone: "+919099982082",
+          whatsapp: "919099982082",
+          googleReviewUrl: "https://g.page/r/YOUR-LINK/review",
+          instagramUrl: "https://instagram.com/"
+        },
+        items: [
+          { id: "i1", category: "Signature Coffee", name: "Hazelnut Cold Coffee", desc: "Rich espresso blended with roasted hazelnut syrup & chilled cream.", price: 160, veg: true, bestseller: true, available: true, image: "" },
+          { id: "i2", category: "Signature Coffee", name: "Classic Cappuccino", desc: "Freshly pulled espresso topped with velvety micro-foam.", price: 130, veg: true, bestseller: false, available: true, image: "" },
+          { id: "i3", category: "Starters & Fries", name: "Peri Peri Cheesy Fries", desc: "Crispy golden fries tossed in spicy peri-peri & cheese dip.", price: 140, veg: true, bestseller: true, available: true, image: "" },
+          { id: "i4", category: "Pizzas", name: "Farmhouse Wood-Fired Pizza", desc: "Bell peppers, olives, sweet corn, onions & gooey mozzarella.", price: 290, veg: true, bestseller: true, available: true, image: "" },
+          { id: "i5", category: "Pizzas", name: "Tandoori Paneer Pizza", desc: "Smoky paneer cubes, red paprika & mint mayo drizzle.", price: 320, veg: true, bestseller: true, available: true, image: "" },
+          { id: "i6", category: "Mocktails", name: "Virgin Mint Mojito", desc: "Fresh mint leaves, lime juice & sparkling soda.", price: 110, veg: true, bestseller: false, available: true, image: "" }
+        ]
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const tableNo = (params.get("table") || "").trim();
+      const openAdminFromUrl = params.get("admin") === "1";
+
+      const $ = id => document.getElementById(id);
+
+      function loadLocal(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+        } catch {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+      function saveLocal(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      let config = loadLocal(KEYS.CONFIG, DEFAULT_CONFIG);
+      if (HARDCODED_FIREBASE_URL && !config.cloudUrl) config.cloudUrl = HARDCODED_FIREBASE_URL;
+      if (!config.security) config.security = JSON.parse(JSON.stringify(DEFAULT_CONFIG.security));
+
+      let orders = loadLocal(KEYS.ORDERS, []);
+      let bills = loadLocal(KEYS.BILLS, []);
+
+      const state = {
+        activeCategory: "All",
+        searchQuery: "",
+        vegOnly: false,
+        cart: {},
+        isAdminUnlocked: false,
+        activeBillDraft: null,
+        walkinCart: {},
+        pollTimer: null
+      };
+
+      // ================= HELPERS =================
+      function esc(str) {
+        return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || "#f59e0b").replace("#", "");
+        const r = parseInt(clean.substring(0, 2), 16) || 245;
+        const g = parseInt(clean.substring(2, 4), 16) || 158;
+        const b = parseInt(clean.substring(4, 6), 16) || 11;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function nowTimeStr() {
+        return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+      }
+
+      function getCloudBase() {
+        const raw = (config.cloudUrl || HARDCODED_FIREBASE_URL || "").trim();
+        return raw ? raw.replace(/\/+$/, "").replace(/\.json$/, "") : "";
+      }
+
+      // Haversine GPS Distance in Meters
+      function getDistanceMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function updateSyncBadge(text, isLive) {
+        const el = $("a-sync-pill");
+        el.textContent = text;
+        el.classList.toggle("local", !isLive);
+      }
+
+      // ================= LIVE CLOUD SYNC ENGINE =================
+      async function syncConfigToCloud() {
+        saveLocal(KEYS.CONFIG, config);
+        const base = getCloudBase();
+        if (!base) {
+          updateSyncBadge("● Saved Locally (Live sync mate Tab 4 ma Firebase URL muko)", false);
+          return;
+        }
+        try {
+          const res = await fetch(`${base}/config.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(config)
+          });
+          if (!res.ok) throw new Error();
+          updateSyncBadge(`● Live Cloud Synced (${nowTimeStr()})`, true);
+        } catch {
+          updateSyncBadge("● Cloud Sync Error — Firebase Rules check karo", false);
+        }
+      }
+
+      async function saveOrderToCloud(orderObj) {
+        orders.unshift(orderObj);
+        saveLocal(KEYS.ORDERS, orders);
+        const base = getCloudBase();
+        if (!base) return;
+        try {
+          await fetch(`${base}/orders/${orderObj.id}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderObj)
+          });
+        } catch {}
+      }
+
+      async function updateOrderStatusInCloud(orderObj) {
+        saveLocal(KEYS.ORDERS, orders);
+        const base = getCloudBase();
+        if (!base) return;
+        try {
+          await fetch(`${base}/orders/${orderObj.id}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(orderObj)
+          });
+        } catch {}
+      }
+
+      async function saveBillToCloud(billObj) {
+        const idx = bills.findIndex(b => b.id === billObj.id);
+        if (idx > -1) bills[idx] = billObj;
+        else bills.unshift(billObj);
+        saveLocal(KEYS.BILLS, bills);
+
+        const base = getCloudBase();
+        if (!base) return;
+        try {
+          await fetch(`${base}/bills/${billObj.id}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(billObj)
+          });
+        } catch {}
+      }
+
+      async function pullAllFromCloud(silent = true) {
+        const base = getCloudBase();
+        if (!base) return;
+        try {
+          const [cRes, oRes, bRes] = await Promise.all([
+            fetch(`${base}/config.json?t=${Date.now()}`),
+            fetch(`${base}/orders.json?t=${Date.now()}`),
+            fetch(`${base}/bills.json?t=${Date.now()}`)
+          ]);
+
+          if (cRes.ok) {
+            const cData = await cRes.json();
+            if (cData && cData.restaurant && Array.isArray(cData.items)) {
+              config = cData;
+              if (!config.security) config.security = JSON.parse(JSON.stringify(DEFAULT_CONFIG.security));
+              saveLocal(KEYS.CONFIG, config);
+            }
+          }
+          if (oRes.ok) {
+            const oData = await oRes.json();
+            if (oData && typeof oData === "object") {
+              orders = Object.values(oData).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+              saveLocal(KEYS.ORDERS, orders);
+            }
+          }
+          if (bRes.ok) {
+            const bData = await bRes.json();
+            if (bData && typeof bData === "object") {
+              bills = Object.values(bData).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+              saveLocal(KEYS.BILLS, bills);
+            }
+          }
+
+          updateSyncBadge(`● Live Cloud Connected (${nowTimeStr()})`, true);
+          renderCustomerAll();
+          if (state.isAdminUnlocked) {
+            renderOrdersTab();
+            renderSheetTab();
+            renderAdminDishes();
+          }
+          if (!silent) showToast("Live data refreshed!");
+        } catch {
+          if (!silent) showToast("Cloud refresh failed!");
+        }
+      }
+
+      // ================= CUSTOMER VIEW RENDER =================
+      function applyTheme() {
+        const accent = config.restaurant.accentColor || "#f59e0b";
+        document.documentElement.style.setProperty("--accent", accent);
+        document.documentElement.style.setProperty("--accent-soft", hexToRgba(accent, 0.14));
+      }
+
+      function isOrderingLockedByTable() {
+        return !!(config.security.tableOnly && !tableNo);
+      }
+
+      function renderCustomerAll() {
+        const r = config.restaurant;
+        applyTheme();
+        document.title = `${r.name} — Digital Menu`;
+        $("c-name").textContent = r.name;
+        $("c-tagline").textContent = r.tagline;
+        $("c-address").textContent = r.address;
+        $("c-badge").textContent = tableNo ? `TABLE ${tableNo.toUpperCase()} • ${r.badge}` : r.badge;
+        $("c-google-btn").href = r.googleReviewUrl || "#";
+        $("c-insta-btn").href = r.instagramUrl || "#";
+        $("c-call-btn").href = `tel:${r.phone}`;
+        $("c-agency").textContent = config.agencyName || "Your Agency Name";
+        $("c-wifi-btn").classList.toggle("hidden", !r.wifiPass);
+        $("c-tax-note").textContent = config.gstPercent > 0 ? `Prices are exclusive of ${config.gstPercent}% GST.` : "All prices are inclusive of taxes.";
+
+        $("c-table-lock-banner").classList.toggle("hidden", !isOrderingLockedByTable());
+        $("tray-table-sub").textContent = tableNo ? `Ordering for Table ${tableNo}` : "Dine-in Table Order";
+        $("cust-code-wrap").classList.toggle("hidden", !config.security.codeEnabled);
+        $("geo-status-note").classList.toggle("hidden", !config.security.geoEnabled);
+
+        renderCategories();
+        renderMenu();
+        updateTray();
+      }
+
+      function renderCategories() {
+        const cats = ["All", ...new Set(config.items.map(i => i.category))];
+        if (!cats.includes(state.activeCategory)) state.activeCategory = "All";
+        $("c-cat-tabs").innerHTML = cats
+          .map(c => `<button type="button" class="cat-pill ${state.activeCategory === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
+          .join("");
+      }
+
+      function renderMenu() {
+        const q = state.searchQuery.toLowerCase().trim();
+        const locked = isOrderingLockedByTable();
+        const filtered = config.items.filter(item => {
+          const mCat = state.activeCategory === "All" || item.category === state.activeCategory;
+          const mVeg = !state.vegOnly || item.veg;
+          const mQ = !q || item.name.toLowerCase().includes(q) || (item.desc || "").toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+          return mCat && mVeg && mQ;
+        });
+
+        const container = $("c-menu-container");
+        if (!filtered.length) {
+          container.innerHTML = "";
+          $("c-empty").classList.remove("hidden");
+          return;
+        }
+        $("c-empty").classList.add("hidden");
+
+        const grouped = filtered.reduce((acc, item) => {
+          (acc[item.category] = acc[item.category] || []).push(item);
+          return acc;
+        }, {});
+
+        container.innerHTML = Object.entries(grouped)
+          .map(([cat, items]) => {
+            const cards = items.map(item => {
+              const isAvail = item.available !== false;
+              const qty = state.cart[item.id] || 0;
+              const imgHtml = item.image ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="dish-img" loading="lazy" />` : "";
+              let actionHtml = "";
+              if (!isAvail) {
+                actionHtml = `<button type="button" class="add-btn" disabled>Sold Out</button>`;
+              } else if (locked) {
+                actionHtml = `<button type="button" class="add-btn" disabled title="Scan Table QR">Scan QR</button>`;
+              } else if (qty === 0) {
+                actionHtml = `<button type="button" class="add-btn" data-action="inc" data-id="${esc(item.id)}">+ Add</button>`;
+              } else {
+                actionHtml = `<div class="qty-control">
+                  <button type="button" data-action="dec" data-id="${esc(item.id)}">−</button>
+                  <span>${qty}</span>
+                  <button type="button" data-action="inc" data-id="${esc(item.id)}">+</button>
+                </div>`;
+              }
+
+              return `
+                <article class="dish-card ${isAvail ? "" : "sold-out"}">
+                  <div class="dish-info">
+                    <div class="dish-meta">
+                      <span class="fssai-dot ${item.veg ? "veg" : "nonveg"}"></span>
+                      ${item.bestseller ? `<span class="badge-bestseller">★ Bestseller</span>` : ""}
+                      ${!isAvail ? `<span class="badge-soldout">Unavailable</span>` : ""}
+                    </div>
+                    <h3 class="dish-name">${esc(item.name)}</h3>
+                    <p class="dish-desc">${esc(item.desc)}</p>
+                    <div class="dish-price">₹${Number(item.price)}</div>
+                  </div>
+                  <div class="dish-action">${imgHtml}${actionHtml}</div>
+                </article>`;
+            }).join("");
+
+            return `<div class="section-heading"><h2>${esc(cat)}</h2><span class="section-count">${items.length}</span></div>${cards}`;
+          }).join("");
+      }
+
+      function updateTray() {
+        const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+        let totalQty = 0, totalAmt = 0;
+        const rows = [];
+
+        entries.forEach(([id, qty]) => {
+          const item = config.items.find(i => i.id === id && i.available !== false);
+          if (!item) return;
+          totalQty += qty;
+          totalAmt += Number(item.price) * qty;
+          rows.push(`
+            <div class="tray-item-row">
+              <div>
+                <div class="tray-item-name">${esc(item.name)}</div>
+                <div class="tray-item-sub">₹${item.price} × ${qty} = ₹${item.price * qty}</div>
+              </div>
+              <div class="qty-control">
+                <button type="button" data-action="dec" data-id="${esc(item.id)}">−</button>
+                <span>${qty}</span>
+                <button type="button" data-action="inc" data-id="${esc(item.id)}">+</button>
+              </div>
+            </div>`);
+        });
+
+        const show = totalQty > 0 && !$("customer-view").classList.contains("hidden");
+        $("tray-bar").classList.toggle("hidden", !show);
+        if (totalQty === 0) $("tray-modal").classList.add("hidden");
+
+        $("tray-count").textContent = `${totalQty} ${totalQty === 1 ? "Item" : "Items"}`;
+        $("tray-total").textContent = `₹${totalAmt}`;
+        $("modal-total").textContent = `₹${totalAmt}`;
+        $("tray-items").innerHTML = rows.join("");
+      }
+
+      function changeQty(id, delta) {
+        const next = (state.cart[id] || 0) + delta;
+        if (next <= 0) delete state.cart[id];
+        else state.cart[id] = next;
+        renderMenu();
+        updateTray();
+      }
+
+      // ================= ANTI-FAKE ORDER VERIFICATION & SUBMIT =================
+      function verifyInsideRestaurant() {
+        return new Promise((resolve, reject) => {
+          const sec = config.security;
+          if (!sec.geoEnabled || !sec.lat || !sec.lng) {
+            resolve({ verified: true, dist: 0 });
+            return;
+          }
+          if (!navigator.geolocation) {
+            reject("Tamara phone ma GPS support nathi.");
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            pos => {
+              const dist = getDistanceMeters(
+                pos.coords.latitude,
+                pos.coords.longitude,
+                Number(sec.lat),
+                Number(sec.lng)
+              );
+              const limit = Number(sec.radiusMeters) || 80;
+              if (dist <= limit) {
+                resolve({ verified: true, dist: Math.round(dist) });
+              } else {
+                reject(`Order Blocked! Tame restaurant thi ~${Math.round(dist)}m dur chho. Khali restaurant ni andar thi j order kari sakay.`);
+              }
+            },
+            () => reject("Order Blocked! Restaurant ni andar chho te verify karva GPS Location Allow karo."),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+          );
+        });
+      }
+
+      async function handlePlaceOrder() {
+        const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+        if (!entries.length) return;
+
+        const custName = $("cust-name").value.trim();
+        const custPhone = $("cust-phone").value.trim().replace(/\D/g, "");
+
+        if (!custName) { showToast("Tamaru naam lakho."); return; }
+        if (custPhone.length !== 10) { showToast("Sacho 10 digit no mobile number lakho."); return; }
+
+        if (config.security.codeEnabled) {
+          const enteredCode = $("cust-code").value.trim().toLowerCase();
+          const actualCode = String(config.security.dineInCode || "").trim().toLowerCase();
+          if (!enteredCode || enteredCode !== actualCode) {
+            showToast("Khoto Dine-In Code! Table/Counter par lakhelo code nakho.");
+            return;
+          }
+        }
+
+        const btn = $("place-order-btn");
+        btn.disabled = true;
+        btn.textContent = "Verifying Location...";
+
+        try {
+          await verifyInsideRestaurant();
+
+          const orderItems = [];
+          let subtotal = 0;
+          entries.forEach(([id, qty]) => {
+            const item = config.items.find(i => i.id === id && i.available !== false);
+            if (!item) return;
+            const lineTotal = Number(item.price) * qty;
+            subtotal += lineTotal;
+            orderItems.push({ id: item.id, name: item.name, price: Number(item.price), qty, lineTotal });
+          });
+
+          const orderObj = {
+            id: "ORD" + Date.now(),
+            date: todayISO(),
+            time: nowTimeStr(),
+            timestamp: Date.now(),
+            table: tableNo || "Counter",
+            customerName: custName,
+            customerPhone: custPhone,
+            items: orderItems,
+            subtotal,
+            status: "Pending"
+          };
+
+          await saveOrderToCloud(orderObj);
+
+          // Open WhatsApp with Table + Customer Name + Mobile + Items
+          const lines = orderItems.map(i => `• ${i.name} × ${i.qty} (₹${i.lineTotal})`);
+          const waText = `Hello ${config.restaurant.name},%0ATable No: ${orderObj.table}%0ACustomer: ${orderObj.customerName} (${orderObj.customerPhone})%0A%0AOrder:%0A${lines.join("%0A")}%0A%0ASubtotal: ₹${subtotal}`;
+          window.open(`https://wa.me/${config.restaurant.whatsapp}?text=${waText}`, "_blank");
+
+          state.cart = {};
+          $("tray-modal").classList.add("hidden");
+          renderMenu();
+          updateTray();
+          showToast("Order Confirmed! Kitchen ane Admin Panel ma moklai gayo.");
+        } catch (errMsg) {
+          showToast(String(errMsg));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Verify & Place Order";
+        }
+      }
+
+      // ================= ADMIN DASHBOARD =================
+      function openAdminDashboard() {
+        state.isAdminUnlocked = true;
+        $("pin-modal").classList.add("hidden");
+        $("customer-view").classList.add("hidden");
+        $("tray-bar").classList.add("hidden");
+        $("tray-modal").classList.add("hidden");
+        $("admin-view").classList.remove("hidden");
+
+        if (!$("sheet-date-filter").value) $("sheet-date-filter").value = todayISO();
+        renderAdminAll();
+
+        // Auto-refresh incoming orders every 10s when cloud is enabled
+        clearInterval(state.pollTimer);
+        state.pollTimer = setInterval(() => {
+          if (state.isAdminUnlocked && getCloudBase()) pullAllFromCloud(true);
+        }, 10000);
+      }
+
+      function closeAdminDashboard() {
+        state.isAdminUnlocked = false;
+        clearInterval(state.pollTimer);
+        $("admin-view").classList.add("hidden");
+        $("customer-view").classList.remove("hidden");
+        renderCustomerAll();
+      }
+
+      function renderAdminAll() {
+        applyTheme();
+        renderOrdersTab();
+        renderSheetTab();
+        renderAdminDishes();
+        populateSettingsForm();
+        initQrBaseUrl();
+        renderStandee();
+      }
+
+      // TAB 1: ORDERS
+      function renderOrdersTab() {
+        const today = todayISO();
+        const pending = orders.filter(o => o.status !== "Billed");
+        const todayBills = bills.filter(b => b.date === today);
+        const todayRev = todayBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+
+        $("st-pending").textContent = pending.length;
+        $("st-today-bills").textContent = todayBills.length;
+        $("st-today-rev").textContent = `₹${todayRev}`;
+
+        const list = $("admin-orders-list");
+        if (!orders.length) {
+          list.innerHTML = `<p style="color:var(--muted); font-size:13px;">Haju koi table order aavyo nathi. Customer QR scan kari ne order mukse etle direct ahi dekhase.</p>`;
+          return;
+        }
+
+        list.innerHTML = orders.slice(0, 40).map(o => {
+          const isBilled = o.status === "Billed";
+          const itemsStr = (o.items || []).map(i => `${esc(i.name)} × ${i.qty} (₹${i.lineTotal})`).join("<br>");
+          return `
+            <div class="order-card ${isBilled ? "billed" : ""}">
+              <div class="order-top">
+                <div>
+                  <div style="font-weight:700; font-size:15px;">Table ${esc(o.table)} — ${esc(o.customerName)}</div>
+                  <div style="font-size:12px; color:var(--muted);">📞 ${esc(o.customerPhone)} • ${esc(o.date)} ${esc(o.time)}</div>
+                </div>
+                <span class="order-badge ${isBilled ? "done" : ""}">${isBilled ? "✓ Billed & Saved" : "Pending Bill"}</span>
+              </div>
+              <div class="order-items-txt">${itemsStr}</div>
+              <div class="order-foot">
+                <strong style="font-size:16px; color:var(--accent);">Subtotal: ₹${o.subtotal}</strong>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-bill-order="${esc(o.id)}">
+                    ${isBilled ? "View / Re-Download Bill" : "🧾 Generate & Download Bill"}
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-order="${esc(o.id)}">Del</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // ================= BILLING & AUTO-SAVE CUSTOMER =================
+      function calcBillTotals(draft) {
+        const subtotal = (draft.items || []).reduce((s, i) => s + Number(i.lineTotal), 0);
+        const discount = Math.max(0, Number($("b-discount").value) || 0);
+        const taxable = Math.max(0, subtotal - discount);
+        const gstPct = Number(config.gstPercent) || 0;
+        const gstAmt = Math.round((taxable * gstPct) / 100);
+        const grandTotal = taxable + gstAmt;
+        return { subtotal, discount, gstPct, gstAmt, grandTotal };
+      }
+
+      function openBillModal(draft) {
+        state.activeBillDraft = draft;
+        $("b-cust-name").value = draft.customerName || "";
+        $("b-cust-phone").value = draft.customerPhone || "";
+        $("b-discount").value = draft.discount || 0;
+        $("b-paymode").value = draft.paymentMode || "UPI";
+        renderReceiptPreview();
+        $("bill-modal").classList.remove("hidden");
+      }
+
+      function renderReceiptPreview() {
+        const d = state.activeBillDraft;
+        if (!d) return;
+        const r = config.restaurant;
+        const t = calcBillTotals(d);
+        const cName = $("b-cust-name").value.trim() || "Guest";
+        const cPhone = $("b-cust-phone").value.trim() || "-";
+        const payMode = $("b-paymode").value;
+
+        const rowsHtml = d.items.map(i => `
+          <div class="receipt-row">
+            <span>${esc(i.name)} ×${i.qty}</span>
+            <span>₹${i.lineTotal}</span>
+          </div>`).join("");
+
+        $("receipt-preview").innerHTML = `
+          <div class="receipt-center">
+            <strong style="font-size:15px;">${esc(r.name.toUpperCase())}</strong><br>
+            <span>${esc(r.address)}</span><br>
+            <span>Ph: ${esc(r.phone)}</span>
+            ${config.gstin ? `<br><span>GSTIN: ${esc(config.gstin)}</span>` : ""}
+          </div>
+          <hr class="receipt-hr">
+          <div class="receipt-row"><span>Bill: ${esc(d.billNo)}</span><span>${esc(d.date)} ${esc(d.time)}</span></div>
+          <div class="receipt-row"><span>Table: ${esc(d.table)}</span><span>Pay: ${esc(payMode)}</span></div>
+          <div class="receipt-row"><span>Cust: ${esc(cName)}</span><span>${esc(cPhone)}</span></div>
+          <hr class="receipt-hr">
+          ${rowsHtml}
+          <hr class="receipt-hr">
+          <div class="receipt-row"><span>Subtotal</span><span>₹${t.subtotal}</span></div>
+          ${t.discount > 0 ? `<div class="receipt-row"><span>Discount</span><span>-₹${t.discount}</span></div>` : ""}
+          ${t.gstPct > 0 ? `<div class="receipt-row"><span>GST (${t.gstPct}%)</span><span>₹${t.gstAmt}</span></div>` : ""}
+          <div class="receipt-row" style="font-weight:700; font-size:14px; margin-top:6px;">
+            <span>GRAND TOTAL</span><span>₹${t.grandTotal}</span>
+          </div>
+          <hr class="receipt-hr">
+          <div class="receipt-center">Thank You! Visit Again.</div>
+        `;
+      }
+
+      // Finalize & Save Customer Name + Mobile Number right when Bill is Downloaded/Printed
+      async function finalizeAndSaveCustomerBill() {
+        const d = state.activeBillDraft;
+        if (!d) return null;
+
+        const cName = $("b-cust-name").value.trim();
+        const cPhone = $("b-cust-phone").value.trim().replace(/\D/g, "");
+        if (!cName || cPhone.length < 10) {
+          showToast("Customer nu Naam ane 10 digit Mobile Number jaruri chhe!");
+          return null;
+        }
+
+        const t = calcBillTotals(d);
+        const billObj = {
+          id: d.billId,
+          billNo: d.billNo,
+          orderId: d.orderId || "",
+          date: d.date,
+          time: d.time,
+          timestamp: d.timestamp || Date.now(),
+          table: d.table,
+          customerName: cName,
+          customerPhone: cPhone,
+          paymentMode: $("b-paymode").value,
+          items: d.items,
+          subtotal: t.subtotal,
+          discount: t.discount,
+          gstPercent: t.gstPct,
+          gstAmount: t.gstAmt,
+          grandTotal: t.grandTotal
+        };
+
+        await saveBillToCloud(billObj);
+
+        if (d.orderId) {
+          const ord = orders.find(o => o.id === d.orderId);
+          if (ord) {
+            ord.status = "Billed";
+            ord.billId = billObj.id;
+            ord.customerName = cName;
+            ord.customerPhone = cPhone;
+            await updateOrderStatusInCloud(ord);
+          }
+        }
+
+        renderOrdersTab();
+        renderSheetTab();
+        return billObj;
+      }
+
+      // Generate Crisp Downloadable PNG Receipt
+      function downloadBillPng(bill) {
+        const r = config.restaurant;
+        const W = 680;
+        const lineH = 34;
+        const H = 560 + bill.items.length * lineH;
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#111827";
+
+        let y = 55;
+        ctx.textAlign = "center";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(r.name.toUpperCase(), W / 2, y);
+        y += 30;
+        ctx.font = "18px sans-serif";
+        ctx.fillStyle = "#4b5563";
+        ctx.fillText(r.address || "", W / 2, y, W - 60);
+        y += 26;
+        ctx.fillText(`Ph: ${r.phone || ""}${config.gstin ? " | GSTIN: " + config.gstin : ""}`, W / 2, y);
+
+        y += 26;
+        const dash = () => {
+          ctx.beginPath();
+          ctx.setLineDash([6, 6]);
+          ctx.moveTo(36, y);
+          ctx.lineTo(W - 36, y);
+          ctx.strokeStyle = "#9ca3af";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          y += 28;
+        };
+
+        dash();
+        ctx.fillStyle = "#111827";
+        ctx.font = "19px monospace";
+        const row = (left, right, bold = false) => {
+          ctx.font = (bold ? "bold 22px" : "19px") + " monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(left, 36, y);
+          ctx.textAlign = "right";
+          ctx.fillText(right, W - 36, y);
+          y += lineH;
+        };
+
+        row(`Bill: ${bill.billNo}`, `${bill.date} ${bill.time}`);
+        row(`Table: ${bill.table}`, `Pay: ${bill.paymentMode}`);
+        row(`Cust: ${bill.customerName}`, `Mob: ${bill.customerPhone}`);
+
+        y -= 6;
+        dash();
+
+        bill.items.forEach(i => {
+          row(`${i.name.slice(0, 26)} x${i.qty}`, `Rs.${i.lineTotal}`);
+        });
+
+        y -= 6;
+        dash();
+        row("Subtotal", `Rs.${bill.subtotal}`);
+        if (bill.discount > 0) row("Discount", `-Rs.${bill.discount}`);
+        if (bill.gstPercent > 0) row(`GST (${bill.gstPercent}%)`, `Rs.${bill.gstAmount}`);
+        y += 6;
+        row("GRAND TOTAL", `Rs.${bill.grandTotal}`, true);
+
+        y += 6;
+        dash();
+        ctx.textAlign = "center";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("Thank You! Visit Again.", W / 2, y + 6);
+
+        const a = document.createElement("a");
+        a.href = c.toDataURL("image/png");
+        a.download = `${bill.billNo}-${bill.customerName.replace(/\s+/g, "_")}.png`;
+        a.click();
+      }
+
+      function printBillWindow(bill) {
+        const w = window.open("", "_blank", "width=420,height=650");
+        if (!w) { showToast("Popup blocked! Browser popup allow karo."); return; }
+        w.document.write(`
+          <html><head><title>${bill.billNo}</title>
+          <style>body{font-family:monospace;padding:18px;max-width:340px;margin:0 auto;color:#000;}
+          .c{text-align:center;} .r{display:flex;justify-content:space-between;margin:4px 0;}
+          hr{border:none;border-top:1px dashed #000;margin:8px 0;}</style></head>
+          <body>${$("receipt-preview").innerHTML}
+          <script>window.onload=function(){window.print();}<\/script></body></html>
+        `);
+        w.document.close();
+      }
+
+      // TAB 2: DAILY CUSTOMER SHEET & EXCEL CSV EXPORT
+      function getFilteredBills() {
+        const dateVal = $("sheet-date-filter").value;
+        return dateVal ? bills.filter(b => b.date === dateVal) : bills;
+      }
+
+      function renderSheetTab() {
+        const list = getFilteredBills();
+        const totalSales = list.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        const uniquePhones = new Set(list.map(b => b.customerPhone)).size;
+
+        $("sh-count").textContent = list.length;
+        $("sh-total").textContent = `₹${totalSales}`;
+        $("sh-unique").textContent = uniquePhones;
+
+        const tbody = $("customer-sheet-body");
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Aa tarikh ma koi saved customer bill nathi.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(b => `
+          <tr>
+            <td><strong>${esc(b.billNo)}</strong></td>
+            <td>${esc(b.date)} ${esc(b.time)}</td>
+            <td>${esc(b.table)}</td>
+            <td><strong>${esc(b.customerName)}</strong></td>
+            <td>${esc(b.customerPhone)}</td>
+            <td>${esc(b.paymentMode)}</td>
+            <td><strong>₹${b.grandTotal}</strong></td>
+            <td><button type="button" class="btn btn-secondary btn-sm" data-reprint-bill="${esc(b.id)}">Bill</button></td>
+          </tr>`).join("");
+      }
+
+      function downloadDaySheetCsv() {
+        const list = getFilteredBills();
+        if (!list.length) { showToast("Download karva mate koi bill record nathi."); return; }
+
+        const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const headers = ["Bill No", "Date", "Time", "Table", "Customer Name", "Mobile Number", "Payment Mode", "Items", "Subtotal", "Discount", "GST", "Grand Total"];
+        const rows = list.map(b => [
+          b.billNo,
+          b.date,
+          b.time,
+          b.table,
+          b.customerName,
+          b.customerPhone,
+          b.paymentMode,
+          (b.items || []).map(i => `${i.name} x${i.qty}`).join(" | "),
+          b.subtotal,
+          b.discount || 0,
+          b.gstAmount || 0,
+          b.grandTotal
+        ]);
+
+        const csvContent = "\uFEFF" + [headers, ...rows].map(r => r.map(csvCell).join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const dateTag = $("sheet-date-filter").value || "ALL-DATES";
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${config.restaurant.name.replace(/\s+/g, "_")}-Customers-${dateTag}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Customer Excel/CSV Sheet Downloaded!");
+      }
+
+      // TAB 3: DISHES
+      function renderAdminDishes() {
+        const list = $("admin-dish-list");
+        list.innerHTML = config.items.map(item => {
+          const isAvail = item.available !== false;
+          return `
+            <div class="admin-dish-row">
+              <div class="admin-dish-main">
+                <div class="admin-dish-title">
+                  <span class="fssai-dot ${item.veg ? "veg" : "nonveg"}"></span>
+                  <span>${esc(item.name)}</span>
+                  ${item.bestseller ? `<span class="badge-bestseller">★</span>` : ""}
+                </div>
+                <div class="admin-dish-cat">${esc(item.category)}</div>
+              </div>
+              <div class="admin-dish-controls">
+                <div class="quick-price-wrap">
+                  <span>₹</span>
+                  <input type="number" class="quick-price-input" data-qprice="${esc(item.id)}" value="${Number(item.price)}" min="0" />
+                </div>
+                <button type="button" class="btn btn-sm ${isAvail ? "btn-secondary" : "btn-danger"}" data-toggle-stock="${esc(item.id)}">
+                  ${isAvail ? "In Stock" : "Sold Out"}
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" data-edit-dish="${esc(item.id)}">Edit</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del-dish="${esc(item.id)}">Del</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      function resetDishForm() {
+        $("dish-form-title").textContent = "Add New Dish";
+        $("f-id").value = "";
+        $("f-name").value = "";
+        $("f-category").value = "";
+        $("f-price").value = "";
+        $("f-image").value = "";
+        $("f-desc").value = "";
+        $("f-veg").checked = true;
+        $("f-best").checked = false;
+        $("f-avail").checked = true;
+        $("f-save-btn").textContent = "Save Dish (Auto-Live)";
+        $("f-cancel-btn").classList.add("hidden");
+      }
+
+      // TAB 4: SETTINGS & SECURITY
+      function populateSettingsForm() {
+        const r = config.restaurant;
+        const s = config.security;
+        $("sec-geo-on").checked = !!s.geoEnabled;
+        $("sec-table-only").checked = !!s.tableOnly;
+        $("sec-code-on").checked = !!s.codeEnabled;
+        $("sec-lat").value = s.lat || "";
+        $("sec-lng").value = s.lng || "";
+        $("sec-radius").value = s.radiusMeters || 80;
+        $("sec-code").value = s.dineInCode || "101";
+
+        $("s-cloud").value = config.cloudUrl || "";
+        $("s-name").value = r.name || "";
+        $("s-badge").value = r.badge || "";
+        $("s-tagline").value = r.tagline || "";
+        $("s-address").value = r.address || "";
+        $("s-whatsapp").value = r.whatsapp || "";
+        $("s-phone").value = r.phone || "";
+        $("s-gst").value = config.gstPercent ?? 5;
+        $("s-gstin").value = config.gstin || "";
+        $("s-wifi-name").value = r.wifiName || "";
+        $("s-wifi-pass").value = r.wifiPass || "";
+        $("s-google").value = r.googleReviewUrl || "";
+        $("s-insta").value = r.instagramUrl || "";
+        $("s-accent").value = r.accentColor || "#f59e0b";
+        $("s-pin").value = config.adminPin || "1234";
+        $("s-agency").value = config.agencyName || "";
+      }
+
+      // TAB 5: QR STANDEE
+      function initQrBaseUrl() {
+        const input = $("qr-base-url");
+        if (input.value.trim()) return;
+        input.value = window.location.protocol === "file:"
+          ? "https://username.github.io/cafe-menu/index.html"
+          : window.location.origin + window.location.pathname;
+      }
+
+      function buildQrUrl() {
+        const base = $("qr-base-url").value.trim() || "https://example.com/index.html";
+        const t = $("qr-table").value.trim();
+        if (!t) return base;
+        return `${base}${base.includes("?") ? "&" : "?"}table=${encodeURIComponent(t)}`;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderStandee() {
+        const canvas = $("standee-canvas");
+        const ctx = canvas.getContext("2d");
+        const r = config.restaurant;
+        const accent = r.accentColor || "#f59e0b";
+        const isDark = $("qr-theme").value === "dark";
+        const t = $("qr-table").value.trim();
+        const targetUrl = buildQrUrl();
+        $("qr-url-preview").textContent = targetUrl;
+
+        const W = canvas.width, H = canvas.height;
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        if (isDark) { bgGrad.addColorStop(0, "#0b0c10"); bgGrad.addColorStop(1, "#161922"); }
+        else { bgGrad.addColorStop(0, "#ffffff"); bgGrad.addColorStop(1, "#f3f4f6"); }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 44);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = hexToRgba(accent, 0.6);
+        ctx.stroke();
+
+        const pillText = t ? `TABLE  ${t.toUpperCase()}` : (r.badge || "DIGITAL MENU").toUpperCase();
+        ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+        const pillW = Math.max(260, ctx.measureText(pillText).width + 80);
+        drawRoundedRect(ctx, (W - pillW) / 2, 120, pillW, 62, 31);
+        ctx.fillStyle = hexToRgba(accent, 0.16);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? accent : "#111827";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pillText, W / 2, 152);
+
+        ctx.fillStyle = isDark ? "#ffffff" : "#0f172a";
+        ctx.font = "700 72px 'Playfair Display', Georgia, serif";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(r.name, W / 2, 290, W - 160);
+
+        ctx.fillStyle = isDark ? "#9ca3af" : "#4b5563";
+        ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(r.tagline || "", W / 2, 350, W - 160);
+
+        const cardSize = 680, cardX = (W - cardSize) / 2, cardY = 445;
+        drawRoundedRect(ctx, cardX, cardY, cardSize, cardSize, 42);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = hexToRgba(accent, 0.75);
+        ctx.stroke();
+
+        if (typeof QRious !== "undefined") {
+          const qrCanvas = document.createElement("canvas");
+          new QRious({ element: qrCanvas, value: targetUrl, size: 580, level: "H", background: "#ffffff", foreground: "#0b0c10" });
+          ctx.drawImage(qrCanvas, cardX + 50, cardY + 50, 580, 580);
+        }
+
+        ctx.fillStyle = accent;
+        ctx.font = "700 44px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("SCAN TO ORDER AT TABLE", W / 2, 1230);
+
+        ctx.fillStyle = isDark ? "#d1d5db" : "#374151";
+        ctx.font = "500 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Instant Menu  •  Table Order  •  Free Wi-Fi", W / 2, 1295);
+
+        ctx.fillStyle = isDark ? "#9ca3af" : "#6b7280";
+        ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(r.address || "", W / 2, 1480, W - 160);
+
+        if (config.agencyName) {
+          ctx.fillStyle = isDark ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.45)";
+          ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Digital Menu by " + config.agencyName, W / 2, 1555);
+        }
+      }
+
+      // ================= EVENT LISTENERS =================
+      // Customer Menu
+      $("c-cat-tabs").addEventListener("click", e => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+        state.activeCategory = btn.dataset.cat;
+        renderCategories();
+        renderMenu();
+      });
+
+      $("c-search").addEventListener("input", e => { state.searchQuery = e.target.value; renderMenu(); });
+      $("c-veg-toggle").addEventListener("click", () => {
+        state.vegOnly = !state.vegOnly;
+        $("c-veg-toggle").classList.toggle("active", state.vegOnly);
+        renderMenu();
+      });
+
+      [$("c-menu-container"), $("tray-items")].forEach(box => {
+        box.addEventListener("click", e => {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          changeQty(btn.dataset.id, btn.dataset.action === "inc" ? 1 : -1);
+        });
+      });
+
+      $("c-wifi-btn").addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(config.restaurant.wifiPass);
+        showToast(`Wi-Fi: ${config.restaurant.wifiName} | Pass copied!`);
+      });
+
+      $("view-tray-btn").addEventListener("click", () => $("tray-modal").classList.remove("hidden"));
+      $("close-tray-modal").addEventListener("click", () => $("tray-modal").classList.add("hidden"));
+      $("clear-tray-btn").addEventListener("click", () => { state.cart = {}; renderMenu(); updateTray(); });
+      $("place-order-btn").addEventListener("click", handlePlaceOrder);
+
+      // PIN Login
+      function promptPin() {
+        if (state.isAdminUnlocked) { openAdminDashboard(); return; }
+        $("pin-input").value = "";
+        $("pin-modal").classList.remove("hidden");
+        setTimeout(() => $("pin-input").focus(), 100);
+      }
+      $("open-admin-btn").addEventListener("click", promptPin);
+      $("close-pin-modal").addEventListener("click", () => $("pin-modal").classList.add("hidden"));
+
+      function verifyPin() {
+        if ($("pin-input").value.trim() === String(config.adminPin || "1234")) openAdminDashboard();
+        else showToast("Khoto PIN! Fari try karo.");
+      }
+      $("pin-submit-btn").addEventListener("click", verifyPin);
+      $("pin-input").addEventListener("keydown", e => { if (e.key === "Enter") verifyPin(); });
+
+      // Admin Header & Tabs
+      $("a-exit-btn").addEventListener("click", closeAdminDashboard);
+      $("a-refresh-btn").addEventListener("click", () => pullAllFromCloud(false));
+
+      document.querySelectorAll(".admin-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const name = tab.dataset.tab;
+          ["orders", "sheet", "dishes", "settings", "qr"].forEach(k => $("tab-" + k).classList.toggle("hidden", k !== name));
+          if (name === "qr") renderStandee();
+          if (name === "sheet") renderSheetTab();
+        });
+      });
+
+      // Orders Tab Clicks
+      $("admin-orders-list").addEventListener("click", async e => {
+        const billBtn = e.target.closest("[data-bill-order]");
+        if (billBtn) {
+          const ord = orders.find(o => o.id === billBtn.dataset.billOrder);
+          if (!ord) return;
+          const existing = ord.billId ? bills.find(b => b.id === ord.billId) : null;
+          openBillModal({
+            billId: existing ? existing.id : "BILL" + Date.now(),
+            billNo: existing ? existing.billNo : "INV-" + String(bills.length + 101),
+            orderId: ord.id,
+            date: existing ? existing.date : todayISO(),
+            time: existing ? existing.time : nowTimeStr(),
+            table: ord.table,
+            customerName: existing ? existing.customerName : ord.customerName,
+            customerPhone: existing ? existing.customerPhone : ord.customerPhone,
+            discount: existing ? existing.discount : 0,
+            paymentMode: existing ? existing.paymentMode : "UPI",
+            items: ord.items
+          });
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-del-order]");
+        if (delBtn) {
+          if (!confirm("Aa order delete karvo chhe?")) return;
+          const id = delBtn.dataset.delOrder;
+          orders = orders.filter(o => o.id !== id);
+          saveLocal(KEYS.ORDERS, orders);
+          const base = getCloudBase();
+          if (base) { try { await fetch(`${base}/orders/${id}.json`, { method: "DELETE" }); } catch {} }
+          renderOrdersTab();
+          showToast("Order deleted.");
+        }
+      });
+
+      // Walk-In Bill Picker
+      function renderWalkinPicker() {
+        $("walkin-items-picker").innerHTML = config.items.map(item => {
+          const q = state.walkinCart[item.id] || 0;
+          return `
+            <div class="tray-item-row">
+              <div>
+                <div class="tray-item-name">${esc(item.name)}</div>
+                <div class="tray-item-sub">₹${item.price}</div>
+              </div>
+              <div class="qty-control">
+                <button type="button" data-wact="dec" data-wid="${esc(item.id)}">−</button>
+                <span>${q}</span>
+                <button type="button" data-wact="inc" data-wid="${esc(item.id)}">+</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      $("open-walkin-btn").addEventListener("click", () => {
+        state.walkinCart = {};
+        $("w-table").value = "Walk-In";
+        $("w-name").value = "";
+        $("w-phone").value = "";
+        renderWalkinPicker();
+        $("walkin-modal").classList.remove("hidden");
+      });
+      $("close-walkin-modal").addEventListener("click", () => $("walkin-modal").classList.add("hidden"));
+
+      $("walkin-items-picker").addEventListener("click", e => {
+        const b = e.target.closest("[data-wact]");
+        if (!b) return;
+        const id = b.dataset.wid;
+        const next = (state.walkinCart[id] || 0) + (b.dataset.wact === "inc" ? 1 : -1);
+        if (next <= 0) delete state.walkinCart[id];
+        else state.walkinCart[id] = next;
+        renderWalkinPicker();
+      });
+
+      $("walkin-proceed-btn").addEventListener("click", () => {
+        const entries = Object.entries(state.walkinCart).filter(([, q]) => q > 0);
+        if (!entries.length) { showToast("Ocha ma ochi 1 dish select karo."); return; }
+        const items = entries.map(([id, qty]) => {
+          const it = config.items.find(x => x.id === id);
+          return { id: it.id, name: it.name, price: Number(it.price), qty, lineTotal: Number(it.price) * qty };
+        });
+        $("walkin-modal").classList.add("hidden");
+        openBillModal({
+          billId: "BILL" + Date.now(),
+          billNo: "INV-" + String(bills.length + 101),
+          orderId: "",
+          date: todayISO(),
+          time: nowTimeStr(),
+          table: $("w-table").value.trim() || "Walk-In",
+          customerName: $("w-name").value.trim(),
+          customerPhone: $("w-phone").value.trim(),
+          discount: 0,
+          paymentMode: "UPI",
+          items
+        });
+      });
+
+      // Bill Modal Actions
+      $("close-bill-modal").addEventListener("click", () => $("bill-modal").classList.add("hidden"));
+      [$("b-cust-name"), $("b-cust-phone"), $("b-discount"), $("b-paymode")].forEach(el => {
+        el.addEventListener("input", renderReceiptPreview);
+      });
+
+      $("dl-bill-png-btn").addEventListener("click", async () => {
+        const saved = await finalizeAndSaveCustomerBill();
+        if (!saved) return;
+        downloadBillPng(saved);
+        $("bill-modal").classList.add("hidden");
+        showToast("Bill Downloaded & Customer Naam/Number Daily Sheet ma Save thai gayu!");
+      });
+
+      $("print-bill-btn").addEventListener("click", async () => {
+        const saved = await finalizeAndSaveCustomerBill();
+        if (!saved) return;
+        printBillWindow(saved);
+        $("bill-modal").classList.add("hidden");
+        showToast("Customer Naam/Number Daily Sheet ma Save thai gayu!");
+      });
+
+      $("wa-bill-btn").addEventListener("click", async () => {
+        const saved = await finalizeAndSaveCustomerBill();
+        if (!saved) return;
+        const lines = saved.items.map(i => `• ${i.name} × ${i.qty} = ₹${i.lineTotal}`).join("%0A");
+        const msg = `*${config.restaurant.name} — Bill ${saved.billNo}*%0ADate: ${saved.date} ${saved.time}%0AName: ${saved.customerName}%0A%0A${lines}%0A%0AGrand Total: *₹${saved.grandTotal}* (${saved.paymentMode})%0AThank you for visiting!`;
+        window.open(`https://wa.me/91${saved.customerPhone}?text=${msg}`, "_blank");
+        $("bill-modal").classList.add("hidden");
+        showToast("Bill Sent & Customer Saved!");
+      });
+
+      // Daily Sheet Events
+      $("sheet-date-filter").addEventListener("change", renderSheetTab);
+      $("sheet-all-btn").addEventListener("click", () => { $("sheet-date-filter").value = ""; renderSheetTab(); });
+      $("download-csv-btn").addEventListener("click", downloadDaySheetCsv);
+
+      $("customer-sheet-body").addEventListener("click", e => {
+        const b = e.target.closest("[data-reprint-bill]");
+        if (!b) return;
+        const bill = bills.find(x => x.id === b.dataset.reprintBill);
+        if (!bill) return;
+        openBillModal({ ...bill, billId: bill.id });
+      });
+
+      // Dishes CRUD (Direct Auto-Live Save)
+      $("f-save-btn").addEventListener("click", async () => {
+        const name = $("f-name").value.trim();
+        const category = $("f-category").value.trim() || "Specials";
+        const price = Number($("f-price").value);
+        if (!name || isNaN(price)) { showToast("Dish nu naam ane price nakho."); return; }
+
+        const editId = $("f-id").value;
+        const obj = {
+          id: editId || "i" + Date.now(),
+          category,
+          name,
+          desc: $("f-desc").value.trim(),
+          price,
+          veg: $("f-veg").checked,
+          bestseller: $("f-best").checked,
+          available: $("f-avail").checked,
+          image: $("f-image").value.trim()
+        };
+
+        if (editId) {
+          const idx = config.items.findIndex(i => i.id === editId);
+          if (idx > -1) config.items[idx] = obj;
+        } else {
+          config.items.unshift(obj);
+        }
+
+        resetDishForm();
+        renderAdminDishes();
+        await syncConfigToCloud();
+        showToast("Dish Saved & Live!");
+      });
+
+      $("f-cancel-btn").addEventListener("click", resetDishForm);
+
+      $("admin-dish-list").addEventListener("change", async e => {
+        const inp = e.target.closest("[data-qprice]");
+        if (!inp) return;
+        const item = config.items.find(i => i.id === inp.dataset.qprice);
+        if (item) {
+          item.price = Math.max(0, Number(inp.value) || 0);
+          await syncConfigToCloud();
+          showToast(`${item.name} → ₹${item.price} Direct Live Updated!`);
+        }
+      });
+
+      $("admin-dish-list").addEventListener("click", async e => {
+        const stockBtn = e.target.closest("[data-toggle-stock]");
+        if (stockBtn) {
+          const item = config.items.find(i => i.id === stockBtn.dataset.toggleStock);
+          if (item) {
+            item.available = item.available === false ? true : false;
+            renderAdminDishes();
+            await syncConfigToCloud();
+            showToast(item.available ? "In Stock (Live)" : "Sold Out (Live)");
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit-dish]");
+        if (editBtn) {
+          const item = config.items.find(i => i.id === editBtn.dataset.editDish);
+          if (!item) return;
+          $("dish-form-title").textContent = "Edit Dish";
+          $("f-id").value = item.id;
+          $("f-name").value = item.name;
+          $("f-category").value = item.category;
+          $("f-price").value = item.price;
+          $("f-image").value = item.image || "";
+          $("f-desc").value = item.desc || "";
+          $("f-veg").checked = !!item.veg;
+          $("f-best").checked = !!item.bestseller;
+          $("f-avail").checked = item.available !== false;
+          $("f-save-btn").textContent = "Update Dish (Auto-Live)";
+          $("f-cancel-btn").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-del-dish]");
+        if (delBtn) {
+          if (!confirm("Aa dish delete karvi chhe?")) return;
+          config.items = config.items.filter(i => i.id !== delBtn.dataset.delDish);
+          renderAdminDishes();
+          await syncConfigToCloud();
+          showToast("Dish Deleted & Live Updated!");
+        }
+      });
+
+      // Security & Settings
+      $("capture-gps-btn").addEventListener("click", () => {
+        if (!navigator.geolocation) { showToast("GPS available nathi."); return; }
+        showToast("Cafe GPS location fetch thay chhe...");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            $("sec-lat").value = pos.coords.latitude.toFixed(6);
+            $("sec-lng").value = pos.coords.longitude.toFixed(6);
+            $("sec-geo-on").checked = true;
+            showToast("Cafe GPS Captured! Have 'Save Security & Go Live' dabavo.");
+          },
+          () => showToast("Location permission allow karo."),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      $("save-security-btn").addEventListener("click", async () => {
+        config.security = {
+          geoEnabled: $("sec-geo-on").checked,
+          tableOnly: $("sec-table-only").checked,
+          codeEnabled: $("sec-code-on").checked,
+          lat: $("sec-lat").value.trim(),
+          lng: $("sec-lng").value.trim(),
+          radiusMeters: Number($("sec-radius").value) || 80,
+          dineInCode: $("sec-code").value.trim() || "101"
+        };
+        await syncConfigToCloud();
+        showToast("Anti-Fake Security Saved & Live!");
+      });
+
+      $("save-settings-btn").addEventListener("click", async () => {
+        config.cloudUrl = $("s-cloud").value.trim();
+        config.adminPin = $("s-pin").value.trim() || "1234";
+        config.agencyName = $("s-agency").value.trim();
+        config.gstPercent = Number($("s-gst").value) || 0;
+        config.gstin = $("s-gstin").value.trim();
+        config.restaurant = {
+          name: $("s-name").value.trim() || "My Cafe",
+          badge: $("s-badge").value.trim(),
+          tagline: $("s-tagline").value.trim(),
+          address: $("s-address").value.trim(),
+          whatsapp: $("s-whatsapp").value.trim(),
+          phone: $("s-phone").value.trim(),
+          wifiName: $("s-wifi-name").value.trim(),
+          wifiPass: $("s-wifi-pass").value.trim(),
+          googleReviewUrl: $("s-google").value.trim(),
+          instagramUrl: $("s-insta").value.trim(),
+          accentColor: $("s-accent").value || "#f59e0b"
+        };
+        applyTheme();
+        await syncConfigToCloud();
+        showToast("All Settings Saved & Live!");
+      });
+
+      // QR Studio
+      [$("qr-base-url"), $("qr-table"), $("qr-theme")].forEach(el => el.addEventListener("input", renderStandee));
+      $("qr-copy-link").addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(buildQrUrl());
+        showToast("Table link copied!");
+      });
+      $("qr-dl-standee").addEventListener("click", () => {
+        const a = document.createElement("a");
+        const t = $("qr-table").value.trim();
+        a.href = $("standee-canvas").toDataURL("image/png");
+        a.download = `menu-standee${t ? "-table-" + t : ""}.png`;
+        a.click();
+      });
+      $("qr-dl-plain").addEventListener("click", () => {
+        if (typeof QRious === "undefined") { showToast("Internet check karo."); return; }
+        const plain = document.createElement("canvas");
+        new QRious({ element: plain, value: buildQrUrl(), size: 1000, level: "H", background: "#ffffff", foreground: "#000000", padding: 40 });
+        const a = document.createElement("a");
+        const t = $("qr-table").value.trim();
+        a.href = plain.toDataURL("image/png");
+        a.download = `plain-qr${t ? "-table-" + t : ""}.png`;
+        a.click();
+      });
+
+      // Boot App
+      renderCustomerAll();
+      pullAllFromCloud(true);
+      if (openAdminFromUrl) promptPin();
+    })();
+  </script>
+</body>
+</html>
